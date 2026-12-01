@@ -199,7 +199,7 @@ jobs:
   # Build Firmware
   build-fw:
     runs-on: ubuntu-latest
-    container: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder:5.4.1
+    container: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder:5.8.1
     continue-on-error: ${{ matrix.experimental }}
 
     strategy:
@@ -359,7 +359,7 @@ jobs:
 
     - name: Fetch speculos image
       run: |
-        docker pull ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:5.4.7
+        docker pull ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:5.8.1
 
     - name: Fetch nextest
       run: |

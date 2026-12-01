@@ -171,9 +171,9 @@ pub fn fetch_encode_device_info(buff: &mut [u8]) -> Result<usize, ApduError> {
     let f = flags.to_be_bytes();
 
     // Select target information
-    #[cfg(target_os = "nanosplus")]
+    #[cfg(ledger_device = "nanosplus")]
     let target_id: u32 = 0x33100004;
-    #[cfg(target_os = "nanox")]
+    #[cfg(ledger_device = "nanox")]
     let target_id: u32 = 0x33000004;
 
     // Build DeviceInfo APDU

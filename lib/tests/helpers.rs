@@ -68,7 +68,7 @@ pub async fn setup(seed: Option<String>) -> (GenericDriver, GenericHandle, Ledge
         seed,
         model,
         api_level: Some(api_level),
-        image: Some("ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:5.4.7".to_string()),
+        image: Some("ghcr.io/ledgerhq/ledger-app-builder/ledger-app-dev-tools:5.8.1".to_string()),
         //trace: true,
         display: Some(Display::Headless),
         ..Default::default()
