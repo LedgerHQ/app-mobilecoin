@@ -77,7 +77,7 @@ pub fn show_str(kind: &str, s: &str) {
 
 #[inline]
 pub fn show_var(loc: Location, kind: &str, val: u16) {
-    let mut v: [u8; 6] = [b'0', b'x', b'_', b'_', b'_', b'_'];
+    let mut v: [u8; 6] = *b"0x____";
     to_hex_slice(&val.to_be_bytes(), &mut v[2..]);
     let v = core::str::from_utf8(&v[..]).unwrap();
 
