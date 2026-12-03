@@ -5,7 +5,7 @@ cargo-features = ["per-package-target"]
 name = "app-mobilecoin"
 description = "MobileCoin Ledger NanoApp"
 repository = "https://github.com/mobilecoinofficial/ledger-mob.git"
-version = "0.16.4"
+version = "0.16.6"
 edition = "2021"
 license = "GPL-3.0"
 publish = false
@@ -18,6 +18,7 @@ path = [
     "13'",
 ]
 flags = "0x040"
+builtin_target = true
 
 nanox = { icon = "assets/mob14x14i.gif" }
 nanosplus = { icon = "assets/mob14x14i.gif" }
@@ -37,7 +38,7 @@ noinline = [ "ledger-mob-core/noinline" ]
 default = [ "applet", "mlsag", "memo", "alloc", "summary", "ident", "noinline" ]
 
 [dependencies]
-ledger_device_sdk = { version = "1.42.2", default-features = false, features=["sys"] }
+ledger_device_sdk = { version = "1.47.1", default-features = false, features=["sys"] }
 ledger-proto = { version = "0.1.0", default-features = false }
 
 getrandom = { version = "0.2.7", default-features = false, features = [ "custom" ] }
@@ -65,7 +66,8 @@ critical-section = { version = "1.1.1", optional = true }
 # used by bulletproofs-og, no_cc feature required for cross compilation
 clear_on_drop = { version = "0.2", default-features = false, features = [ "no_cc" ] }
 
-[target.'cfg(target_os = "nanox")'.dependencies]
+# Targets without compare-and-swap atomics: Nano X only (`thumbv6m-none-eabi`)
+[target.'cfg(not(target_has_atomic = "ptr"))'.dependencies]
 bytes = { version = "1.4.0", default-features = false, features = [ "use-portable-atomic" ] }
 portable-atomic = { version = "1.7.0", features = ["require-cas", "critical-section"] }
 
@@ -116,7 +118,7 @@ overflow-checks = false
 #overflow-checks = false
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("apex_p", "stax", "flex", "nanox", "nanosplus"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_device, values("apex_p", "stax", "flex", "nanox", "nanosplus"))'] }
 
 [patch.crates-io]
 

@@ -52,7 +52,10 @@ fn main() -> anyhow::Result<()> {
 /// The alias is what `make package-%` and CI packaging consume, so neither needs to carry
 /// its own copy of the device -> icon mapping.
 fn copy_app_icon() -> anyhow::Result<()> {
-    let device = env::var("CARGO_CFG_TARGET_OS").context("CARGO_CFG_TARGET_OS not set")?;
+    // `cargo ledger` passes the device as the `ledger_device` cfg: `target_os` is `none` on
+    // the built-in triples.
+    let device = env::var("CARGO_CFG_LEDGER_DEVICE")
+        .context("CARGO_CFG_LEDGER_DEVICE not set: build with `cargo ledger build <device>`")?;
 
     let icon = app_icon_path(&device)?;
     let src = PathBuf::from(&icon);
@@ -65,7 +68,7 @@ fn copy_app_icon() -> anyhow::Result<()> {
     }
     println!("cargo:rerun-if-changed={icon}");
 
-    let out_dir = get_output_dir();
+    let out_dir = get_output_dir(&device)?;
     let name = src
         .file_name()
         .ok_or_else(|| anyhow!("icon path has no file name: {icon}"))?;
@@ -153,12 +156,32 @@ fn app_icon_path(device: &str) -> anyhow::Result<String> {
         .ok_or_else(|| anyhow!("missing `package.metadata.ledger.{device}.icon` in fw/Cargo.toml"))
 }
 
-fn get_output_dir() -> PathBuf {
-    let mut out_path = env::var("OUT_DIR").map(PathBuf::from).unwrap();
+/// Directory where the packaging steps look for the icon.
+///
+/// `cargo ledger` builds in `<target>/builtin/<device>/` and copies the ELF to
+/// `<target>/<device>/<profile>/`: the icon goes next to it. Without `cargo ledger` it is
+/// the profile directory of the build, the parent of `build/` (its depth below `OUT_DIR`
+/// depends on the cargo version).
+fn get_output_dir(device: &str) -> anyhow::Result<PathBuf> {
+    let out_dir = PathBuf::from(env::var("OUT_DIR").context("OUT_DIR not set")?);
+    let named = |name: &str| {
+        out_dir
+            .ancestors()
+            .find(|p| p.file_name().is_some_and(|n| n == name))
+    };
 
-    out_path.pop();
-    out_path.pop();
-    out_path.pop();
+    if let Some(builtin) = named("builtin") {
+        let target_dir = builtin
+            .parent()
+            .ok_or_else(|| anyhow!("no target directory above {}", builtin.display()))?;
+        let profile = env::var("PROFILE").context("PROFILE not set")?;
+        let dir = target_dir.join(device).join(profile);
+        std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
+        return Ok(dir);
+    }
 
-    out_path
+    named("build")
+        .and_then(|build| build.parent())
+        .map(PathBuf::from)
+        .ok_or_else(|| anyhow!("no `build` directory above {}", out_dir.display()))
 }
